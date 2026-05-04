@@ -39,6 +39,29 @@ Then import the package:
 import pylivoltek
 ```
 
+## Local BLE Modbus Mode
+
+Local mode is available as an optional async API for Livoltek Hyper inverters that expose Modbus RTU over BLE. Install the BLE dependencies with:
+
+```sh
+python -m pip install "pylivoltek[local]"
+```
+
+Home Assistant should own Bluetooth discovery/proxy selection and pass a connectable Bleak device or client factory into the transport:
+
+```python
+from pylivoltek.local import LivoltekBleTransport, LivoltekLocalClient
+
+transport = LivoltekBleTransport(ble_device=ble_device)
+client = LivoltekLocalClient(transport)
+
+live_data = await client.read_live_data()
+schedule = await client.read_schedule()
+await client.set_schedule_slot(3, "discharge", "00:45", "00:50", ["tue"])
+```
+
+The local client currently implements confirmed Hyper BLE behavior only: live register reads, work mode read, schedule read, schedule slot writes, and verified schedule slot disable. Work-mode writes, raw register writes, Gen2 EMS commands, and WiFi module changes are intentionally not exposed.
+
 ## Getting Started
 
 Please follow the [installation procedure](#installation--usage) and then run the following:
